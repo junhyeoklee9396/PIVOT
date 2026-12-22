@@ -10,6 +10,7 @@ export const OBJECTS = [
     name: 'Stand lamp', key: 'lamp', test: 'Lamp on a ramp', start: 38,
     condition: 'Ramp angle', unit: '°', says: { tips: 'Falls over', slides: 'Slides down', stays: 'Stays in place' }, event: 'tips',
     limit: x => `Falls from ${x} up`, never: 'Does not fall at any angle tested',
+    assetView: { from: [0.35, 0.3, 1], target: [0.05, 0.21, 0], fit: 0.37 },
     view: [0.25, 0.3, 1], target: [0.21, 0.03, 0], fit: 0.46,
     slab: { size: [0.66, 0.26, 0.012], pos: [0.1, 0, -0.0065] },
     parts: [
@@ -22,6 +23,7 @@ export const OBJECTS = [
     name: 'Laptop', key: 'laptop', test: 'Laptop push', start: 17.5,
     condition: 'Push height', unit: ' cm', says: { tips: 'Tips up', slides: 'Slides' }, event: 'tips',
     limit: x => `Tips when pushed at ${x} or higher`, never: 'Does not tip at any height tested',
+    assetView: { from: [-0.75, 0.55, 0.9], target: [0.04, 0.07, 0], fit: 0.26 },
     view: [0.45, 0.35, 1], target: [0.13, 0.07, 0], fit: 0.37,
     slab: { size: [0.7, 0.5, 0.012], pos: [0.13, 0, -0.0065] },
     parts: [
@@ -33,6 +35,7 @@ export const OBJECTS = [
     name: '3-link object', key: 'threelink', test: '3-link push', start: 1.6,
     condition: 'Push force', unit: ' N', says: { slides: 'Moves', stays: 'Does not move' }, event: 'slides',
     limit: x => `Moves from ${x} up`, never: 'Never moves in this range',
+    assetView: { from: [0.2, 0.6, 0.9], target: [0.17, 0.05, -0.03], fit: 0.23 },
     view: [0.15, 0.75, 0.8], target: [0.17, 0.03, -0.1], fit: 0.33, boxes: true,
     slab: { size: [0.66, 0.56, 0.012], pos: [0.17, 0.1, -0.0065] },
     parts: [
