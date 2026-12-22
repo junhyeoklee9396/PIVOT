@@ -13,6 +13,10 @@ Address: https://junhyeoklee9396.github.io/PIVOT/
 
 If the address changes, update the `og:url` and `og:image` lines in `index.html`.
 
+## After changing anything in `static/`
+    python tools/stamp.py
+This makes returning visitors load the new files. Upload `index.html` together with the changed files.
+
 ## Things to edit
 | What | Where |
 |---|---|
