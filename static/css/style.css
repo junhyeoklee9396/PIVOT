@@ -56,6 +56,21 @@ header figcaption{margin-inline:auto}
 .pane li span{color:var(--soft)}
 #stage.nogl::after{content:"The 3D view needs WebGL.";position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
 #stage.wait::before{content:"Loading the simulation";position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+.asset{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#assetStage{position:relative;min-height:520px;background:#f7f9fd;overflow:hidden;cursor:grab}
+#assetStage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.com{display:inline-block;width:16px;height:16px;border-radius:50%;background:#b3261e;border:2px solid #fff;box-shadow:0 0 0 1px #b3261e}
+#assetStage>.com{position:absolute;left:0;top:0;pointer-events:none}
+.comKey{position:absolute;left:16px;bottom:10px;margin:0;display:flex;align-items:center;gap:8px;font-size:15px;pointer-events:none}
+.side{padding:20px;border-left:1px solid var(--line)}
+.side h3{font-size:16px;margin:0 0 8px}
+.side .pick{margin-bottom:18px}
+.side td,.side th{padding:7px 4px;font-size:16px}
+.side thead th{font-size:14px;line-height:1.25}
+.side th i{display:inline-block;width:13px;height:13px;border:1px solid var(--navy);border-radius:2px;margin-right:7px;vertical-align:-1px}
+#assetJoints label{display:grid;grid-template-columns:1fr auto;font-size:16px}
+#assetJoints output{font-weight:700;font-variant-numeric:tabular-nums}
+#assetJoints input{grid-column:1/-1;width:100%;height:36px;margin:0 0 4px;accent-color:var(--navy)}
 .ramp{display:flex;align-items:center;gap:12px 16px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 .ramp div{flex:1}
 .ramp i{display:block;height:10px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(90deg,#fff,#c0e4fc,#84bfee,#4c8fd5,#3a63a3,#233976,#09134f)}
@@ -140,6 +155,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--soft);font-si
   .two,.panel,#stage{grid-template-columns:minmax(0,1fr)}
   .panel{gap:18px}
   .pane{height:330px}
+  .asset{grid-template-columns:minmax(0,1fr)}
+  #assetStage{min-height:380px}
+  .side{border-left:0;border-top:1px solid var(--line)}
   .pane+.pane{border-left:0;border-top:1px solid var(--line)}
   .ramp{flex-wrap:wrap;gap:8px 16px}.ramp div{flex-basis:100%;order:1}.ramp button{margin-left:auto}
   .steps{grid-template-columns:minmax(0,1fr)}
