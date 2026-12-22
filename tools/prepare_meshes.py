@@ -34,6 +34,15 @@ def part(name, verts, faces, hull=False):
     return out
 
 
+def joint(label, origin, axis, zero, low, high):
+    """Turning by (angle - zero) degrees about the axis moves the child part from the exported pose."""
+    axis = np.array(axis) / np.linalg.norm(axis)
+    JOINTS[-1].append(dict(label=label, origin=np.round(origin, 6).tolist(), axis=np.round(axis, 6).tolist(), zero=zero, min=low, max=high))
+
+
+JOINTS = []
+
+
 def rotate(p, origin, axis, angle):
     return origin + R.from_rotvec(np.array(axis) / np.linalg.norm(axis) * angle).apply(p - origin)
 
@@ -52,6 +61,10 @@ def lamp(folder, support_deg=75, inner_deg=90):
     V = [(v - o) @ F.T for v in V]
     low = np.percentile(V[0][:, 2], .5)
     V = [v - [0, 0, low] for v in V]
+    turn = R.from_rotvec(a1 / np.linalg.norm(a1) * q1)
+    JOINTS.append([])                      # limits from the lamp URDF
+    joint('Base to support', (j1 - o) @ F.T - [0, 0, low], -(F @ a1), support_deg, 26, 130)
+    joint('Support to head', (rotate(j2, j1, a1, q1) - o) @ F.T - [0, 0, low], F @ turn.apply(a2), inner_deg, 28, 138)
     return [part('lamp_' + n, v, m.faces, n == 'base') for n, v, m in zip(('base', 'support', 'head'), V, M)]
 
 
@@ -60,6 +73,11 @@ def laptop(folder):
     M = [trimesh.load(Path(folder) / f, force='mesh') for f in ('base_metric_watertight.ply', 'moving_link_metric_watertight.ply')]
     F = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.]]); o = M[0].bounds.mean(0); low = np.percentile(M[0].vertices[:, 2], .5)
     V = [(m.vertices - [o[0], o[1], low]) @ F.T for m in M]
+    box = trimesh.Trimesh(V[1], M[1].faces).bounding_box_oriented.primitive
+    k = np.argsort(box.extents)[1]         # the 206 mm side runs from the hinge to the top edge
+    up = box.transform[:3, k] * np.sign(box.transform[2, k])
+    JOINTS.append([])                      # hinge taken at the lower edge of the display
+    joint('Opening angle', box.transform[:3, 3] - up * box.extents[k] / 2, [0, 1, 0], round(float(np.degrees(np.arctan2(up[2], -up[0])))), 10, 135)
     return [part('laptop_' + n, v, m.faces) for n, v, m in zip(('base', 'display'), V, M)]
 
 
@@ -71,9 +89,15 @@ def threelink(q1=np.radians(40), q2=np.radians(50)):
     V0 = B[0].vertices + c[0]
     V1 = j1 + R.from_rotvec([0, 0, q1]).apply(B[1].vertices + c[1])
     V2 = j1 + R.from_rotvec([0, 0, q1]).apply(j2 + R.from_rotvec([0, -q2, 0]).apply(B[2].vertices + c[2]))
+    JOINTS.append([])
+    lift = np.array([0, 0, .022]); turn = R.from_rotvec([0, 0, q1])
+    joint('Link 0 to link 1', j1 + lift, [0, 0, 1], round(np.degrees(q1)), 0, 180)
+    joint('Link 1 to link 2', j1 + turn.apply(j2) + lift, turn.apply([0, -1, 0]), round(np.degrees(q2)), 0, 180)
     return [part(f'link_{i}', v + [0, 0, .022], b.faces) for i, (v, b) in enumerate(zip((V0, V1, V2), B))]
 
 
 if __name__ == '__main__':
     out = dict(lamp=lamp(sys.argv[1]), laptop=laptop(sys.argv[2]), threelink=threelink())
     (SITE / 'tools/assets.json').write_text(json.dumps(out))
+    (SITE / 'static/models/assets.json').write_text(json.dumps({n: dict(
+        parts=[dict(volume=p['volume'], com=p['com']) for p in ps], joints=js) for (n, ps), js in zip(out.items(), JOINTS)}, indent=1))
