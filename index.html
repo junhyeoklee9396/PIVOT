@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIVOT: Part-wise volume and density for articulated objects</title>
-<meta name="claude:search" content="Academic project page for the robotics paper PIVOT. Shows robot videos comparing real and simulated motion, a 3D simulation viewer that runs the same test with true, measured and predicted densities side by side, the method, result tables, the full video and a BibTeX entry. White page with navy and blue taken from the paper's density scale.">
+<meta name="claude:search" content="Academic project page for the robotics paper PIVOT. Shows robot videos comparing real and simulated motion, an articulated 3D asset with joint sliders, a simulation viewer that runs the same test with true, measured and predicted densities side by side, the method, result tables, the full video and a BibTeX entry. White page with navy and blue taken from the paper's density scale.">
 <meta name="description" content="PIVOT identifies the volume and density of every part of an articulated object with a robot arm, and exports sim-ready assets that move like the real ones.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PIVOT: Part-Wise Identification of Volume-Aware Density for Articulated Objects">
@@ -19,7 +19,7 @@
 </head>
 <body>
 <nav aria-label="Sections"><div class="wrap">
-<a href="#top">PIVOT</a><a href="#explore">Simulate</a><a href="#method">Method</a><a href="#motion">Real vs. sim</a><a href="#results">Results</a><a href="#video">Video</a><a href="#cite">Cite</a>
+<a href="#top">PIVOT</a><a href="#asset">Asset</a><a href="#explore">Simulate</a><a href="#method">Method</a><a href="#motion">Real vs. sim</a><a href="#results">Results</a><a href="#video">Video</a><a href="#cite">Cite</a>
 </div></nav>
 
 <header id="top"><div class="wrap">
@@ -58,8 +58,22 @@
 <figure><img src="static/images/fig1_overview.jpg" width="1500" height="1861" loading="lazy" alt="Overview: a video of a lamp becomes an articulated mesh, a robot holds the lamp in several joint configurations to identify part densities, and the resulting asset moves correctly in simulation"></figure>
 </div></section>
 
+<section id="asset" style="padding-top:0"><div class="wrap">
+<h2>The result: an articulated asset that is ready to simulate</h2>
+<p class="text">Each object becomes corrected part meshes, joints, and a measured mass for every part. Move a joint and the center of mass moves with it, as it does in the real object.</p>
+<div class="explorer asset">
+<div id="assetStage"><b class="com"></b><p class="comKey"><b class="com"></b>Center of mass of the whole object</p></div>
+<div class="side">
+<h3>Object</h3><div class="pick" id="assetPick"></div>
+<h3>Joints</h3><div id="assetJoints"></div>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Volume<br>(cm³)</th><th scope="col">Density<br>(g/cm³)</th><th scope="col">Mass<br>(g)</th></tr></thead><tbody id="assetParts"></tbody></table>
+</div>
+</div>
+<p class="affil" style="margin:12px 0 0">Reconstructed lamp and laptop meshes and the CAD shape of the 3-link object, colored by the density PIVOT measured. Mass is volume times density; hinges are omitted. Drag to rotate.</p>
+</div></section>
+
 <section id="explore" style="padding-top:0"><div class="wrap">
-<h2>Same test, different densities</h2>
+<h2>Why the measured densities matter in simulation</h2>
 <p class="text">Each panel simulates the same object under the same condition. Only the part densities differ. Change the condition and see which ones behave like the true object; an outcome in red does not.</p>
 <div class="explorer">
 <div class="panel">
@@ -191,6 +205,7 @@
 
 <footer><div class="wrap">Contact: Yongseok Lee, yslee@dgist.ac.kr</div></footer>
 
+<script type="module" src="static/js/asset.js"></script>
 <script type="module" src="static/js/explorer.js"></script>
 <script type="module">
 import { OBJECTS } from './static/js/objects.js';
