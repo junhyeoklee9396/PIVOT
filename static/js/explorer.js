@@ -62,12 +62,21 @@ function frame(reset) {
   draw();
 }
 
-function box(size, color, edge) {
+function slabMesh(size) {
   const geo = new THREE.BoxGeometry(...size);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color }));
-  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: edge })));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xe9e2d6 }));
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb9ad98 })));
   return mesh;
 }
+
+// Each part mesh is fetched once and shared by the three panes.
+const loader = new GLTFLoader(), cache = {};
+const shape = url => cache[url] ??= loader.loadAsync(url).then(g => {
+  let geo;
+  g.scene.traverse(n => { if (n.isMesh) geo = n.geometry; });
+  geo.computeVertexNormals();
+  return geo;
+});
 
 function buildPane() {
   const o = OBJECTS[obj];
@@ -75,25 +84,21 @@ function buildPane() {
   root.rotation.x = -Math.PI / 2;           // the simulation is z up
   scene.add(root);
   const floor = new THREE.Group();
-  const slab = box(o.key === 'lamp' ? [0.62, 0.26, 0.012] : [0.62, 0.5, 0.012], 0xe9e2d6, 0xb9ad98);
-  slab.position.set(o.key === 'lamp' ? 0.1 : 0.12, o.key === 'threelink' ? 0.1 : 0, -0.0065);
+  const slab = slabMesh(o.slab.size);
+  slab.position.set(...o.slab.pos);
   floor.add(slab);
   root.add(floor);
   const body = new THREE.Group();
   root.add(body);
-  const mats = data.shapes[o.key].map((s, i) => {
-    const mesh = box(s.size, 0xffffff, 0x09134f);
-    mesh.position.set(...s.pos);
-    mesh.quaternion.set(s.quat[1], s.quat[2], s.quat[3], s.quat[0]);
-    const glb = o.parts[i].glb;
-    if (glb) new GLTFLoader().load(glb, g => {
-      g.scene.traverse(n => { if (n.isMesh) n.material = mesh.material; });
-      body.remove(mesh);
-      body.add(g.scene);
+  const mats = o.parts.map(p => {
+    const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, flatShading: !!o.boxes });
+    shape(p.glb).then(geo => {
+      const mesh = new THREE.Mesh(geo, mat);
+      if (o.boxes) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x09134f })));
+      body.add(mesh);
       draw();
-    }, undefined, () => {});
-    body.add(mesh);
-    return mesh.material;
+    });
+    return mat;
   });
   const push = new THREE.Mesh(new THREE.SphereGeometry(0.012, 20, 14), new THREE.MeshLambertMaterial({ color: 0xb3261e }));
   root.add(push);
@@ -104,13 +109,14 @@ function build() {
   const o = OBJECTS[obj], vals = valuesOf();
   panes.forEach(p => {
     scene.remove(p.root);
-    p.root.traverse(n => { n.geometry?.dispose(); n.material?.dispose(); });
+    p.root.traverse(n => n.material?.dispose());
   });
   panes = paneEls.map(buildPane);
   value = o.start;
   slider.max = vals.length - 1;
   slider.value = vals.indexOf(value);
   $('condName').textContent = o.condition;
+  $('friction').textContent = data.mu[o.key].toFixed(2);
   paint();
   frame(true);
 }
