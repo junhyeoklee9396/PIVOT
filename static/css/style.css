@@ -63,6 +63,7 @@ header figcaption{margin-inline:auto}
 .ramp button{min-height:44px;padding:0 14px;border:1px solid #aeb8cc;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;font-size:15px}
 .panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding:16px;border-bottom:1px solid var(--line)}
 .panel h3{font-size:16px;margin:0 0 8px}
+.mu{margin:0;font-size:16px;color:var(--soft)}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick button{min-height:44px;padding:0 13px;border:1px solid #aeb8cc;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;font-size:16px}
 .pick button:hover{border-color:var(--navy)}
