@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIVOT: Part-wise volume and density for articulated objects</title>
-<meta name="claude:search" content="Academic project page for the robotics paper PIVOT. Shows robot videos comparing real and simulated motion, a 3D simulation viewer that runs the same test with true, measured and predicted densities side by side, the method, result tables, the full video and a BibTeX entry. White page with navy and blue taken from the paper's density scale.">
+<meta name="claude:search" content="Academic project page for the robotics paper PIVOT. Shows robot videos comparing real and simulated motion, a dot plot of per-part density errors, the method, result tables, the full video and a BibTeX entry. White page with navy and blue taken from the paper's density scale.">
 <meta name="description" content="PIVOT identifies the volume and density of every part of an articulated object with a robot arm, and exports sim-ready assets that move like the real ones.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PIVOT: Part-Wise Identification of Volume-Aware Density for Articulated Objects">
 <meta property="og:description" content="A human-in-the-loop pipeline that measures the volume and density of every part of an articulated object.">
-<meta property="og:url" content="https://junhyeoklee9396.github.io/PIVOT_Projectpage/">
-<meta property="og:image" content="https://junhyeoklee9396.github.io/PIVOT_Projectpage/static/images/social_card.jpg">
+<meta property="og:url" content="https://junhyeoklee9396.github.io/PIVOT/">
+<meta property="og:image" content="https://junhyeoklee9396.github.io/PIVOT/static/images/social_card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26h20M10 25L13 11 27 5' fill='none' stroke='%233a63a3' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="static/css/style.css">
-<script type="importmap">{"imports":{"three":"./static/js/three.module.min.js"}}</script>
 </head>
 <body>
 <nav aria-label="Sections"><div class="wrap">
-<a href="#top">PIVOT</a><a href="#explore">Simulate</a><a href="#method">Method</a><a href="#motion">Real vs. sim</a><a href="#results">Results</a><a href="#video">Video</a><a href="#cite">Cite</a>
+<a href="#top">PIVOT</a><a href="#method">Method</a><a href="#motion">Real vs. sim</a><a href="#results">Results</a><a href="#video">Video</a><a href="#cite">Cite</a>
 </div></nav>
 
 <header id="top"><div class="wrap">
@@ -56,25 +55,6 @@
 <p class="abs">Articulated objects (e.g., laptops, scissors, sunglasses) are common in daily life, and robot policies that manipulate them are increasingly trained in simulation. These policies transfer to the real world only when the simulated objects behave like the real ones, which requires assets that are accurate not only in appearance, geometry, and articulation, but also in physical properties such as volume and density. However, existing vision-based methods, including vision-language models (VLMs), infer volume and density only at the object level from appearance priors, whereas interaction-based methods measure density accurately but only for rigid bodies. To address these limitations, we propose PIVOT, a human-in-the-loop (HIL) pipeline that identifies volume and density at the part level. PIVOT corrects each part's volume and suggests the joint configuration most informative for per-part densities; after the user adjusts the object accordingly, the robot measures the wrenches and updates the densities. We evaluated PIVOT on articulated chains in simulation and on three real articulated objects with a single RGB-D camera, a 6-DoF arm, and a force-torque (F/T) sensor. PIVOT achieves average per-part volume and density errors of 7.07% and 12.33%, outperforming vision-based baselines, and its sim-ready assets reproduce the real-world motion in simulation.</p>
 </div>
 <figure><img src="static/images/fig1_overview.jpg" width="1500" height="1861" loading="lazy" alt="Overview: a video of a lamp becomes an articulated mesh, a robot holds the lamp in several joint configurations to identify part densities, and the resulting asset moves correctly in simulation"></figure>
-</div></section>
-
-<section id="explore" style="padding-top:0"><div class="wrap">
-<h2>Same test, different densities</h2>
-<p class="text">Each panel simulates the same object under the same condition. Only the part densities differ. Change the condition and see which ones behave like the true object; an outcome in red does not.</p>
-<div class="explorer">
-<div class="panel">
-<div><h3>Test</h3><div class="pick" id="pickObject"></div></div>
-<div><h3>Compare with</h3><div class="pick" id="pickMethod"></div></div>
-<div><label id="cond" for="value"><span id="condName"></span><output id="condValue"></output></label><input type="range" id="value" min="0" step="1"></div>
-</div>
-<div id="stage">
-<div class="pane"><h3>True densities</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
-<div class="pane"><h3>PIVOT (ours)</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
-<div class="pane"><h3 id="baseName">PhysX-Omni</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
-</div>
-<div class="ramp"><span>Density (g/cm³)</span><div><i></i><p><span>0</span><span>0.5</span><span>1</span><span>1.25</span><span>1.5</span><span>3</span><span>4.543</span></p></div><button id="play" type="button">Pause</button><button id="resetView" type="button">Reset view</button></div>
-</div>
-<p class="affil" style="margin:12px 0 0">An illustration run in Drake with the densities reported in the paper. Shapes and sizes are simplified, and all joints are locked. Friction is assumed; for the lamp and laptop it is set so that the true object slides, as the real one does. The limits shown are therefore not results from the paper; those are in <a href="#motion">Real vs. sim</a>. <span id="viewNote"></span></p>
 </div></section>
 
 <section id="method" style="padding-top:0"><div class="wrap">
@@ -191,7 +171,6 @@
 
 <footer><div class="wrap">Contact: Yongseok Lee, yslee@dgist.ac.kr</div></footer>
 
-<script type="module" src="static/js/explorer.js"></script>
 <script type="module">
 import { OBJECTS } from './static/js/objects.js';
 // Table III, drawn from the same data as the explorer. Column order: PUGS, SiPhy, PhysX-Omni, PIVOT.
