@@ -3,6 +3,8 @@ import { OrbitControls } from './OrbitControls.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OBJECTS, METHODS, KEYS, densityColor } from './objects.js';
 
+const VERSION = new URL(import.meta.url).search;   // set in index.html by tools/stamp.py
+
 // Plays precomputed Drake rollouts in three panes: true densities, PIVOT, and the chosen baseline.
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -26,6 +28,8 @@ try {
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setScissorTest(true);
+  stage.style.position = 'relative';
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';   // never let the canvas size its own container
   stage.prepend(renderer.domElement);
   scene.add(new THREE.AmbientLight(0xffffff, 2.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -71,7 +75,7 @@ function slabMesh(size) {
 
 // Each part mesh is fetched once and shared by the three panes.
 const loader = new GLTFLoader(), cache = {};
-const shape = url => cache[url] ??= loader.loadAsync(url).then(g => {
+const shape = url => cache[url] ??= loader.loadAsync(url + VERSION).then(g => {
   let geo;
   g.scene.traverse(n => { if (n.isMesh) geo = n.geometry; });
   geo.computeVertexNormals();
@@ -214,7 +218,7 @@ function setPlaying(on) {
 }
 
 stage.classList.add('wait');
-const response = await fetch(new URL('./rollouts.json', import.meta.url));
+const response = await fetch(new URL('./rollouts.json' + VERSION, import.meta.url));
 data = await response.json();
 stage.classList.remove('wait');
 choices($('pickObject'), OBJECTS.map(o => o.test), i => { obj = i; build(); });

@@ -3,12 +3,14 @@ import { OrbitControls } from './OrbitControls.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OBJECTS, densityColor } from './objects.js';
 
+const VERSION = new URL(import.meta.url).search;   // set in index.html by tools/stamp.py
+
 // The articulated asset: part meshes, joints and part masses, with the center of mass of the whole object.
 const $ = id => document.getElementById(id);
 const stage = $('assetStage');
 const PIVOT = 1;                           // column of rho in objects.js
 const dot = stage.querySelector(':scope>.com');
-const assets = await (await fetch(new URL('../models/assets.json', import.meta.url))).json();
+const assets = await (await fetch(new URL('../models/assets.json' + VERSION, import.meta.url))).json();
 
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
 let renderer, controls, obj = 0, groups = [], angles = [], root = null;
@@ -16,6 +18,8 @@ let sweep = !matchMedia('(prefers-reduced-motion:reduce)').matches, visible = fa
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { sweep = false; }
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.style.position = 'relative';
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';   // never let the canvas size its own container
   stage.prepend(renderer.domElement);
   scene.add(new THREE.AmbientLight(0xffffff, 2.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -34,7 +38,7 @@ if (renderer) {
 }
 
 const loader = new GLTFLoader(), cache = {};
-const shape = url => cache[url] ??= loader.loadAsync(url).then(g => {
+const shape = url => cache[url] ??= loader.loadAsync(url + VERSION).then(g => {
   let geo;
   g.scene.traverse(n => { if (n.isMesh) geo = n.geometry; });
   geo.computeVertexNormals();
