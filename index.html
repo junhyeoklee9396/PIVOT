@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIVOT: Part-wise volume and density for articulated objects</title>
+<meta name="claude:search" content="Academic project page for the robotics paper PIVOT. Shows robot videos comparing real and simulated motion, a 3D simulation viewer that runs the same test with true, measured and predicted densities side by side, the method, result tables, the full video and a BibTeX entry. White page with navy and blue taken from the paper's density scale.">
+<meta name="description" content="PIVOT identifies the volume and density of every part of an articulated object with a robot arm, and exports sim-ready assets that move like the real ones.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PIVOT: Part-Wise Identification of Volume-Aware Density for Articulated Objects">
+<meta property="og:description" content="A human-in-the-loop pipeline that measures the volume and density of every part of an articulated object.">
+<meta property="og:url" content="https://junhyeoklee9396.github.io/PIVOT_Projectpage/">
+<meta property="og:image" content="https://junhyeoklee9396.github.io/PIVOT_Projectpage/static/images/social_card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26h20M10 25L13 11 27 5' fill='none' stroke='%233a63a3' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="static/css/style.css">
+<script type="importmap">{"imports":{"three":"./static/js/three.module.min.js"}}</script>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#top">PIVOT</a><a href="#explore">Simulate</a><a href="#method">Method</a><a href="#motion">Real vs. sim</a><a href="#results">Results</a><a href="#video">Video</a><a href="#cite">Cite</a>
+</div></nav>
+
+<header id="top"><div class="wrap">
+<h1>PIVOT: Part-Wise Identification of <span style="white-space:nowrap">Volume-Aware</span> Density for Articulated Objects</h1>
+<!-- VENUE: change this one line when the venue is decided -->
+<p class="venue">arXiv 2026</p>
+<div class="authors">
+<a href="https://junhyeoklee9396.github.io/">Junhyeok Lee<sup>1*</sup></a><span>Yuseong Cheon<sup>1*</sup></span><a href="https://soonawg.github.io/">Sangwoo Han<sup>1</sup></a><span>Chihun Yu<sup>1</sup></span><span>Hyesung Lee<sup>2</sup></span><span>Jeongseob Lee<sup>3</sup></span><a href="https://robin.dgist.ac.kr/">Yongseok Lee<sup>1†</sup></a>
+</div>
+<p class="affil"><sup>1</sup>DGIST &nbsp; <sup>2</sup>ETH Zurich &nbsp; <sup>3</sup>Samsung Future Robotics<br>*Equal contribution &nbsp; †Corresponding author</p>
+<div class="links">
+<a href="https://arxiv.org/abs/2612.02921">Paper (arXiv)</a>
+<a href="#video">Video</a>
+<!-- <a href="https://github.com/USER/pivot">Code</a> -->
+<a href="#cite">BibTeX</a>
+</div>
+<figure>
+<video data-loop muted loop playsinline preload="metadata" width="1280" height="496" poster="static/images/poster_teaser.jpg" src="static/videos/teaser.mp4" aria-label="Real robot manipulating a lamp, a laptop and a 3-link object, above the same motions in simulation"></video>
+<figcaption>Top: the real robot moves each object. Bottom: the same motion in simulation, using the volumes and densities that PIVOT measured for every part.</figcaption>
+</figure>
+<div class="facts">
+<div><b>12.3%</b>average part density error on three real objects; the best vision baseline reaches 45.2%</div>
+<div><b>7.07%</b>average part volume error on the lamp and laptop, down from about 25% before correction</div>
+<div><b>5 rounds</b>of adjusting the joints and sensing with one arm, one wrist F/T sensor and one RGB-D camera</div>
+</div>
+</div></header>
+
+<section><div class="wrap two top">
+<div>
+<h2>A simulated object only moves right if every part weighs right</h2>
+<p>Robot policies for laptops, lamps and other articulated objects are increasingly trained in simulation. When a joint moves, the object's mass moves with it, so a wrong mass on one part makes the simulated object tip or slide differently from the real one.</p>
+<p>Vision-based methods guess density from appearance, and only for the whole object. Interaction-based methods measure it, but mostly for rigid bodies. PIVOT measures volume and density <strong>part by part</strong>: it corrects each part's volume from depth, suggests the joint configuration that tells the most about the densities, and updates them from the wrenches the robot feels.</p>
+<h3 style="margin-top:28px">Abstract</h3>
+<p class="abs">Articulated objects (e.g., laptops, scissors, sunglasses) are common in daily life, and robot policies that manipulate them are increasingly trained in simulation. These policies transfer to the real world only when the simulated objects behave like the real ones, which requires assets that are accurate not only in appearance, geometry, and articulation, but also in physical properties such as volume and density. However, existing vision-based methods, including vision-language models (VLMs), infer volume and density only at the object level from appearance priors, whereas interaction-based methods measure density accurately but only for rigid bodies. To address these limitations, we propose PIVOT, a human-in-the-loop (HIL) pipeline that identifies volume and density at the part level. PIVOT corrects each part's volume and suggests the joint configuration most informative for per-part densities; after the user adjusts the object accordingly, the robot measures the wrenches and updates the densities. We evaluated PIVOT on articulated chains in simulation and on three real articulated objects with a single RGB-D camera, a 6-DoF arm, and a force-torque (F/T) sensor. PIVOT achieves average per-part volume and density errors of 7.07% and 12.33%, outperforming vision-based baselines, and its sim-ready assets reproduce the real-world motion in simulation.</p>
+</div>
+<figure><img src="static/images/fig1_overview.jpg" width="1500" height="1861" loading="lazy" alt="Overview: a video of a lamp becomes an articulated mesh, a robot holds the lamp in several joint configurations to identify part densities, and the resulting asset moves correctly in simulation"></figure>
+</div></section>
+
+<section id="explore" style="padding-top:0"><div class="wrap">
+<h2>Same test, different densities</h2>
+<p class="text">Each panel simulates the same object under the same condition. Only the part densities differ. Change the condition and see which ones behave like the true object; an outcome in red does not.</p>
+<div class="explorer">
+<div class="panel">
+<div><h3>Test</h3><div class="pick" id="pickObject"></div></div>
+<div><h3>Compare with</h3><div class="pick" id="pickMethod"></div></div>
+<div><label id="cond" for="value"><span id="condName"></span><output id="condValue"></output></label><input type="range" id="value" min="0" step="1"></div>
+</div>
+<div id="stage">
+<div class="pane"><h3>True densities</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
+<div class="pane"><h3>PIVOT (ours)</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
+<div class="pane"><h3 id="baseName">PhysX-Omni</h3><p class="outcome"></p><p class="limit"></p><ul></ul></div>
+</div>
+<div class="ramp"><span>Density (g/cm³)</span><div><i></i><p><span>0</span><span>0.5</span><span>1</span><span>1.25</span><span>1.5</span><span>3</span><span>4.543</span></p></div><button id="play" type="button">Pause</button><button id="resetView" type="button">Reset view</button></div>
+</div>
+<p class="affil" style="margin:12px 0 0">An illustration run in Drake with the densities reported in the paper. Shapes and sizes are simplified, and all joints are locked. Friction is assumed; for the lamp and laptop it is set so that the true object slides, as the real one does. The limits shown are therefore not results from the paper; those are in <a href="#motion">Real vs. sim</a>. <span id="viewNote"></span></p>
+</div></section>
+
+<section id="method" style="padding-top:0"><div class="wrap">
+<h2>Three stages, from an RGB-D video to a sim-ready asset</h2>
+<figure class="zoom"><img src="static/images/fig2_pipeline.jpg" width="2400" height="1222" loading="lazy" alt="Pipeline in three stages: object reconstruction, human-in-the-loop exploration, and sim-ready asset generation"></figure>
+
+<div class="stage two">
+<div><h3>1. Reconstruct the object and correct each part's volume</h3>
+<p>One RGB-D sequence gives a 2D Gaussian Splatting mesh, which is segmented into parts and cleaned up. Any volume error passes one-to-one into density, so each part is resized along its own principal axes to match dimensions measured in the raw depth.</p>
+<p>Joints are then added with the interactive procedure of RORA.</p></div>
+<figure><video data-loop muted loop playsinline preload="none" width="1280" height="720" poster="static/images/poster_reconstruct.jpg" src="static/videos/reconstruct.mp4" aria-label="Noisy lamp reconstructions are refined into a clean mesh with principal axes on each part"></video></figure>
+</div>
+
+<div class="stage">
+<h3>2. Identify the densities with a person in the loop</h3>
+<p class="text">The robot always follows the same path. What changes between rounds is the object's joint configuration.</p>
+<div class="steps">
+<figure><video data-loop muted loop playsinline preload="none" width="768" height="430" poster="static/images/poster_suggest.jpg" src="static/videos/suggest.mp4" aria-label="A red overlay shows the suggested lamp configuration"></video><figcaption><strong>Suggest.</strong> PIVOT picks the configuration with the largest expected information gain, shown in red.</figcaption></figure>
+<figure><video data-loop muted loop playsinline preload="none" width="768" height="430" poster="static/images/poster_adjust.jpg" src="static/videos/adjust.mp4" aria-label="An operator moves the lamp joints to match the overlay"></video><figcaption><strong>Adjust.</strong> The operator moves the joints until the tracked angles match the suggestion.</figcaption></figure>
+<figure><video data-loop muted loop playsinline preload="none" width="768" height="430" poster="static/images/poster_sense.jpg" src="static/videos/sense.mp4" aria-label="The robot swings the lamp along a fixed path while force and torque signals are recorded"></video><figcaption><strong>Sense.</strong> The arm swings the object along the fixed orbit while the wrist sensor records forces and torques.</figcaption></figure>
+</div>
+<figure class="zoom"><video data-loop muted loop playsinline preload="none" width="1280" height="384" poster="static/images/poster_update.jpg" src="static/videos/update.mp4" aria-label="Lamp part densities over five rounds, with uncertainty falling from 317 to 31 percent"></video><figcaption><strong>Update.</strong> All records are refit together after each round. On the lamp, uncertainty falls from 317% after the first round to 31% after the fifth.</figcaption></figure>
+</div>
+
+<div class="stage two top">
+<div><h3>Why change the joints and not the robot's path?</h3>
+<p>At the gentle speeds that friction-held joints allow, one configuration reveals at most the object's total mass and its first moment: four numbers. A better path sharpens those four, but never adds a fifth. Folding a joint does. To separate the densities of <i>P</i> parts, the object must be measured in at least</p>
+<p class="formula"><i>K</i><sub>min</sub> = ⌈(<i>P</i> − 1) / 3⌉</p><p>distinct configurations. This is necessary but not sufficient; how precisely the angles are known sets the rest.</p></div>
+<div><h3>3. Export the sim-ready asset</h3>
+<p>The densities are written back into the corrected meshes. Mass, center of mass and inertia follow for each part, assuming uniform density within a part.</p>
+<p>Parts, joints and inertial parameters are exported as a URDF with visual and collision meshes. Each density carries its 95% interval, so users can see which parts are certain and which are not.</p></div>
+</div>
+</div></section>
+
+<section class="night" id="motion"><div class="wrap">
+<h2>Same policy, same motion as the real object</h2>
+<p class="text soft">Every panel runs the same manipulation policy. Only the simulated asset changes. “Default” gives every part the density of water, 1.0 g/cm³.</p>
+<div class="pick" id="pickClip"></div>
+<div id="clips">
+<figure data-name="Stand lamp"><video data-loop muted loop playsinline preload="none" width="1280" height="500" poster="static/images/poster_lamp.jpg" src="static/videos/lamp.mp4" aria-label="Lamp push: the PIVOT asset stays upright like the real lamp while the default, PUGS and SiPhy assets fall"></video><figcaption>The real lamp stays standing, and so does the PIVOT asset. The default, PUGS and SiPhy lamps fall over.</figcaption></figure>
+<figure data-name="Laptop"><video data-loop muted loop playsinline preload="none" width="1280" height="500" poster="static/images/poster_laptop.jpg" src="static/videos/laptop.mp4" aria-label="Laptop display push in reality and with five simulated assets"></video><figcaption>Pushed at the display, the real laptop slides along the table, and so does the PIVOT asset. The default, PUGS and PhysX-Omni laptops tip up, while the SiPhy laptop stays in place. Shown at 2× speed.</figcaption></figure>
+<figure data-name="3-link object"><video data-loop muted loop playsinline preload="none" width="1280" height="500" poster="static/images/poster_threelink.jpg" src="static/videos/threelink.mp4" aria-label="3-link object manipulated in reality and with five simulated assets"></video><figcaption>The real object is pushed along the table, and the PIVOT asset follows. The PUGS and SiPhy objects barely move. PhysX-Omni generates a different shape, which fills its panel.</figcaption></figure>
+<figure data-name="Locked joints" class="two"><img src="static/images/fig6_validation.jpg" width="1800" height="1525" loading="lazy" alt="Laptop display push and lamp release on a ramp: water density, PIVOT densities, and real"><figcaption>With every joint locked, only the mass distribution can change the outcome. Left: pushing the laptop display. Right: releasing the lamp on a ramp.<br><br><strong>Top, density of water:</strong> the laptop base lifts and the lamp topples.<br><strong>Middle, PIVOT densities:</strong> both move as in reality.<br><strong>Bottom:</strong> the real objects.</figcaption></figure>
+</div>
+</div></section>
+
+<section id="results"><div class="wrap">
+<h2>Measuring beats guessing on seven of eight parts</h2>
+<p class="text">Density error of each part, on a log scale; further left is better. The average PIVOT error is 3.7 times lower than that of the best baseline.</p>
+<div id="dots" role="img" aria-label="Density error per part for four methods. PIVOT has the lowest error on every part except the lamp head. All values are in the table below."></div>
+<p class="text">The exception is the lamp head, where PhysX-Omni's learned prior fits a common object well. The custom 3-link object lies outside that prior, and there its error rises to 22–82%.</p>
+<figure class="zoom" style="margin:40px 0 28px"><img src="static/images/fig5_density.jpg" width="2400" height="1450" loading="lazy" alt="Per-part density maps of the lamp, laptop and 3-link object for ground truth, PUGS, SiPhy, PhysX-Omni and PIVOT"><figcaption>Where each method puts the mass. On the lamp, only PIVOT recovers the order of the part densities. PhysX-Omni uses its own geometry and turns the 3-link object into a single block.</figcaption></figure>
+<details><summary>All density errors</summary><div class="scroll"><table>
+<thead><tr><th scope="col">Density error (%)</th><th scope="col">PUGS</th><th scope="col">SiPhy</th><th scope="col">PhysX-Omni</th><th scope="col">PIVOT</th></tr></thead>
+<tbody id="densityRows"></tbody></table></div></details>
+
+<div class="block two top">
+<div><h3>Correcting each part's volume comes first</h3>
+<p>Any volume error passes straight into density. Correction cuts the average part volume error, checked against water displacement:</p>
+<div class="bars">
+<h4>Stand lamp</h4><div><span>Before</span><i style="width:95.2%"></i><b>23.94%</b></div><div class="us"><span>After</span><i style="width:9.6%"></i><b>2.42%</b></div>
+<h4>Laptop</h4><div><span>Before</span><i style="width:100%"></i><b>25.16%</b></div><div class="us"><span>After</span><i style="width:46.6%"></i><b>11.72%</b></div>
+</div>
+<p>Total volume can mislead. Before correction the laptop's total was only 1.72% off, because the errors of its two parts cancelled out.</p>
+<details><summary>Volume errors for all methods</summary><div class="scroll"><table>
+<thead><tr><th scope="col">Error (%)</th><th scope="col">Lamp parts</th><th scope="col">Lamp total</th><th scope="col">Laptop parts</th><th scope="col">Laptop total</th></tr></thead>
+<tbody>
+<tr><th scope="row">PIVOT, corrected</th><td class="best">2.42</td><td class="best">1.22</td><td class="best">11.72</td><td>3.62</td></tr>
+<tr><th scope="row">Raw reconstruction</th><td>23.94</td><td>19.38</td><td>25.16</td><td class="best">1.72</td></tr>
+<tr><th scope="row">PUGS</th><td>46.72</td><td>5.12</td><td>512.13</td><td>398.12</td></tr>
+<tr><th scope="row">PhysX-Omni</th><td>43.04</td><td>29.11</td><td>547.41</td><td>540.80</td></tr>
+</tbody></table></div></details></div>
+<div><h3>Wrong angles cost rounds, not accuracy</h3>
+<figure style="margin:14px 0 18px"><img src="static/images/fig4_chains.jpg" width="1500" height="824" loading="lazy" alt="Simulated 3-link and 6-link chains with labeled joint angles"></figure>
+<p>On a simulated 6-link chain with 11 unknown densities, we injected errors into the volumes and the joint angles, from 1% to 5% each:</p>
+<div class="bars">
+<h4>Final density error</h4><div><span>Both 1%</span><i style="width:22%"></i><b>1.1%</b></div><div class="us"><span>Angle 5%</span><i style="width:22%"></i><b>1.1%</b></div><div><span>Volume 5%</span><i style="width:94%"></i><b>4.7%</b></div>
+</div>
+<p>A larger angle error leaves the density error unchanged. When both errors are 5%, the loop needs 7.4 configurations on average instead of 5.8, and still converges.</p>
+<details><summary>All simulated chain results</summary><div class="scroll"><table>
+<thead><tr class="span"><th scope="col" rowspan="2">Volume / angle error</th><th scope="colgroup" colspan="2">Density error (%)</th><th scope="colgroup" colspan="2">Configurations</th></tr><tr><th scope="col">5 unknowns</th><th scope="col">11 unknowns</th><th scope="col">5 unknowns</th><th scope="col">11 unknowns</th></tr></thead>
+<tbody>
+<tr><th scope="row">1% / 1%</th><td>1.0 ± 0.1</td><td>1.1 ± 0.2</td><td>2.0</td><td>5.8</td></tr>
+<tr><th scope="row">5% / 1%</th><td>5.0 ± 0.4</td><td>4.7 ± 0.3</td><td>2.0</td><td>5.4</td></tr>
+<tr><th scope="row">1% / 5%</th><td>1.0 ± 0.1</td><td>1.1 ± 0.2</td><td>2.0</td><td>6.0</td></tr>
+<tr><th scope="row">5% / 5%</th><td>5.0 ± 0.4</td><td>5.0 ± 0.6</td><td>2.0</td><td>7.4</td></tr>
+</tbody></table></div></details></div>
+</div>
+
+<div class="block two">
+<div><h3>What still limits it</h3>
+<p>The hardware does. Parts with a weak gravity signal, such as the grasped lamp support, reach 30.9% error. Sensor drift kept all three objects from meeting the convergence target within five rounds.</p>
+<p>PIVOT reports this instead of hiding it: on the lamp and the 3-link object, its 95% intervals still cover the true density of every part.</p></div>
+<figure><img src="static/images/fig3_setup.jpg" width="2000" height="678" loading="lazy" alt="Robot arm with camera and desk, and the three test objects: laptop, 3-link object and stand lamp"><figcaption>RB5-850E arm, Robotiq 2F-85 gripper, AFT200 wrist F/T sensor, one RealSense D456 camera, and the three objects.</figcaption></figure>
+</div>
+</div></section>
+
+<section id="video" style="padding-top:0"><div class="wrap">
+<h2>Full video</h2>
+<video controls playsinline preload="none" width="1280" height="720" poster="static/images/poster_pivot_video.jpg" src="static/videos/pivot_video.mp4"></video>
+</div></section>
+
+<section id="cite" style="padding-top:0"><div class="wrap">
+<h2>Cite this work</h2>
+<div class="cite"><button id="copy" type="button">Copy</button>
+<pre id="bib">@article{lee2026pivot,
+  title         = {PIVOT: Part-Wise Identification of Volume-Aware Density for Articulated Objects},
+  author        = {Lee, Junhyeok and Cheon, Yuseong and Han, Sangwoo and Yu, Chihun and
+                   Lee, Hyesung and Lee, Jeongseob and Lee, Yongseok},
+  journal       = {arXiv preprint arXiv:2612.02921},
+  year          = {2026}
+}</pre></div>
+</div></section>
+
+<footer><div class="wrap">Contact: Yongseok Lee, yslee@dgist.ac.kr</div></footer>
+
+<script type="module" src="static/js/explorer.js"></script>
+<script type="module">
+import { OBJECTS } from './static/js/objects.js';
+// Table III, drawn from the same data as the explorer. Column order: PUGS, SiPhy, PhysX-Omni, PIVOT.
+const cols = [4, 3, 2, 1];
+document.getElementById('densityRows').innerHTML = OBJECTS.map(o =>
+  `<tr class="group"><th scope="rowgroup" colspan="5">${o.name}</th></tr>` + o.parts.map(p => {
+    const low = Math.min(...cols.map(c => p.err[c]));
+    return `<tr><th scope="row" class="sub">${p.name}</th>` + cols.map(c => `<td${p.err[c] === low ? ' class="best"' : ''}>${p.err[c].toFixed(1)}</td>`).join('') + '</tr>';
+  }).join('')).join('') + '<tr class="sum"><th scope="row">Average</th><td>281.1</td><td>198.2</td><td>45.2</td><td class="best">12.3</td></tr>';
+
+// Dot plot of the same errors, log scale from 1% to 1000%.
+const marks = [[1, 'PIVOT', '12.3%'], [2, 'PhysX-Omni', '45.2%'], [3, 'SiPhy', '198.2%'], [4, 'PUGS', '281.1%']];
+const at = e => Math.max(0, Math.log10(e) / 3 * 100);
+const ticks = [1, 10, 100, 1000];
+document.getElementById('dots').innerHTML =
+  `<div class="key">${marks.map(([m, n, a]) => `<span><i class="m${m}"></i>${n} <b>${a}</b> average</span>`).join('')}</div>` +
+  OBJECTS.map(o => `<h4>${o.name}</h4>` + o.parts.map(p =>
+    `<div class="row"><span>${p.name}</span><div class="track">${ticks.map(t => `<u style="left:${at(t)}%"></u>`).join('')}${[4, 3, 2, 1].map(m => `<i class="m${m}" style="left:${at(p.err[m])}%"></i>`).join('')}</div></div>`).join('')).join('') +
+  `<div class="row axis"><span></span><div class="track">${ticks.map(t => `<span style="left:${at(t)}%">${t}%</span>`).join('')}</div></div>`;
+</script>
+<script>
+{
+  // Real vs. sim: one comparison at a time
+  const figs = [...document.querySelectorAll('#clips figure')], bar = document.getElementById('pickClip');
+  figs.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = f.dataset.name;
+    const show = () => figs.forEach((g, k) => { g.hidden = k !== i; bar.children[k]?.setAttribute('aria-pressed', k === i); });
+    b.addEventListener('click', show);
+    bar.append(b);
+  });
+  bar.children[0].click();
+  const clips = document.querySelectorAll('video[data-loop]');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) clips.forEach(v => v.controls = true);
+  else {
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; });
+      else e.target.pause();
+    }), { threshold: 0.25 });
+    clips.forEach(v => seen.observe(v));
+  }
+  const b = document.getElementById('copy');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('bib').textContent); b.textContent = 'Copied'; }
+    catch (e) { getSelection().selectAllChildren(document.getElementById('bib')); b.textContent = 'Selected'; }
+    setTimeout(() => b.textContent = 'Copy', 1800);
+  });
+}
+</script>
+</body>
+</html>
